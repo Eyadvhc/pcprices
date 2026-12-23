@@ -10,6 +10,33 @@ const CATEGORIES = [
   { key: 'case', label: 'Case' },
 ];
 
+const PRESET_BUILDS = [
+  {
+    id: 'budget-1080p',
+    parts: {
+      cpu: 'cpu-r5-3600',
+      motherboard: 'mobo-b550m-vdh',
+      gpu: 'gpu-rx-6600',
+      ram: 'ram-16gb-ddr4-3200',
+      storage: 'storage-sata-512gb',
+      psu: 'psu-650w-bronze',
+      case: 'case-matx-airflow',
+    },
+  },
+  {
+    id: 'midrange-1440p',
+    parts: {
+      cpu: 'cpu-i5-13400f',
+      motherboard: 'mobo-b760m-ds3h-ddr4',
+      gpu: 'gpu-rtx-4060',
+      ram: 'ram-16gb-ddr4-3200',
+      storage: 'storage-nvme-1tb-g4',
+      psu: 'psu-650w-bronze',
+      case: 'case-matx-airflow',
+    },
+  },
+];
+
 const state = {
   parts: [],
   selected: {
@@ -175,11 +202,28 @@ function renderSummary() {
   }
 }
 
+function syncConditionChips() {
+  document.querySelectorAll('#view-builder .condition-toggle .chip').forEach((chip) => {
+    const val = chip.textContent.trim().toLowerCase();
+    chip.classList.toggle('active', val === state.condition);
+  });
+
+  document.querySelectorAll('.bottom-sheet .chip-row .chip').forEach((chip) => {
+    const text = chip.textContent.trim().toLowerCase();
+    if (text === 'compatible only') {
+      chip.classList.toggle('active', state.compatibleOnly);
+    } else {
+      chip.classList.toggle('active', text === state.condition);
+    }
+  });
+}
+
 function openSheet(slotKey) {
   state.activeSlot = slotKey || 'cpu';
   state.search = '';
   const input = $('.bottom-sheet input[type="search"]');
   if (input) input.value = '';
+  syncConditionChips();
   $('#sheet-backdrop')?.classList.remove('hidden');
   renderSheetList();
 }
@@ -229,11 +273,35 @@ function renderSheetList() {
 function showView(viewId) {
   document.querySelectorAll('.view').forEach((v) => v.classList.add('hidden'));
   $(viewId)?.classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function loadPresetBuild(index) {
+  const preset = PRESET_BUILDS[index];
+  if (!preset) return;
+
+  for (const { key } of CATEGORIES) {
+    const partId = preset.parts[key];
+    state.selected[key] = state.parts.find((p) => p.id === partId) || null;
+  }
+
+  renderBuilder();
+  showView('#view-builder');
 }
 
 function bindEvents() {
+  // Brand logo returns to Home
+  $('.brand')?.addEventListener('click', () => showView('#view-home'));
+
+  // Home -> Start Picker
   $('#btn-start-build')?.addEventListener('click', () => showView('#view-start'));
 
+  // Home -> Recommended build cards ("Open in Builder")
+  document.querySelectorAll('.build-card .btn').forEach((btn, idx) => {
+    btn.addEventListener('click', () => loadPresetBuild(idx));
+  });
+
+  // Start Picker tiles
   document.querySelectorAll('.start-tile').forEach((tile) => {
     tile.addEventListener('click', () => {
       showView('#view-builder');
@@ -241,6 +309,7 @@ function bindEvents() {
     });
   });
 
+  // Builder slot buttons (Add / Change / Remove)
   $('.parts-list')?.addEventListener('click', (e) => {
     const pick = e.target.closest('[data-pick]')?.dataset.pick;
     const clear = e.target.closest('[data-clear]')?.dataset.clear;
@@ -251,19 +320,38 @@ function bindEvents() {
     }
   });
 
+  // Builder condition chips
   document.querySelectorAll('#view-builder .condition-toggle .chip').forEach((chip) => {
     chip.addEventListener('click', () => {
-      document.querySelectorAll('#view-builder .condition-toggle .chip').forEach((c) => c.classList.remove('active'));
-      chip.classList.add('active');
       state.condition = chip.textContent.trim().toLowerCase();
+      syncConditionChips();
       renderSheetList();
     });
   });
 
+  // Bottom sheet filter chips (Compatible Only, New, Used)
+  document.querySelectorAll('.bottom-sheet .chip-row .chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const text = chip.textContent.trim().toLowerCase();
+      if (text === 'compatible only') {
+        state.compatibleOnly = !state.compatibleOnly;
+      } else {
+        state.condition = state.condition === text ? 'all' : text;
+      }
+      syncConditionChips();
+      renderSheetList();
+    });
+  });
+
+  // Bottom sheet open / close / backdrop / search / pick
   $('#btn-open-filter')?.addEventListener('click', () => openSheet(state.activeSlot || 'cpu'));
   $('#btn-close-sheet')?.addEventListener('click', closeSheet);
   $('#sheet-backdrop')?.addEventListener('click', (e) => {
     if (e.target.id === 'sheet-backdrop') closeSheet();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeSheet();
   });
 
   $('.bottom-sheet input[type="search"]')?.addEventListener('input', (e) => {
@@ -285,6 +373,7 @@ function bindEvents() {
 
 async function init() {
   bindEvents();
+  syncConditionChips();
   try {
     const res = await fetch(DATA_URL, { cache: 'no-store' });
     const data = await res.json();
