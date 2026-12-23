@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PC Builder & Prices — Egypt</title>
+  <link rel="stylesheet" href="Home.css" />
+</head>
+<body>
+  <!-- Top App Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>RigBuild <strong>EG</strong></span>
+      </div>
+      <div class="topbar-actions">
+        <span class="region-pill">Egypt • EGP</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. HOME SECTION -->
+    <section id="view-home" class="view">
+      <div class="hero card">
+        <h1>Build your PC with live local prices</h1>
+        <p class="muted">
+          Compare new &amp; used parts across Egyptian stores with automatic compatibility checks and PCIe warnings.
+        </p>
+        <button class="btn btn-primary btn-block" id="btn-start-build">
+          Start Building Your PC
+        </button>
+      </div>
+
+      <div class="section-header">
+        <h2>Recommended Builds</h2>
+        <span class="muted small">Updated EGP estimates</span>
+      </div>
+
+      <div class="grid-cards">
+        <!-- Sample Build Card 1 -->
+        <article class="card build-card">
+          <div class="card-top">
+            <span class="badge">Budget Gaming</span>
+            <span class="price">24,500 EGP</span>
+          </div>
+          <h3>1080p Entry Rig</h3>
+          <p class="muted small">Ryzen 5 3600 • RX 6600 • 16GB DDR4 • 512GB NVMe</p>
+          <div class="card-actions">
+            <button class="btn btn-secondary btn-sm">Open in Builder</button>
+          </div>
+        </article>
+
+        <!-- Sample Build Card 2 -->
+        <article class="card build-card">
+          <div class="card-top">
+            <span class="badge">Mid-Range</span>
+            <span class="price">42,000 EGP</span>
+          </div>
+          <h3>Balanced 1440p &amp; Dev</h3>
+          <p class="muted small">i5-13400F • RTX 4060 • 32GB DDR4 • 1TB NVMe</p>
+          <div class="card-actions">
+            <button class="btn btn-secondary btn-sm">Open in Builder</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 2. START PICKER SECTION -->
+    <section id="view-start" class="view hidden">
+      <div class="section-header">
+        <h2>Where do you want to start?</h2>
+        <p class="muted small">Pick any part first — everything else filters automatically.</p>
+      </div>
+
+      <div class="grid-start">
+        <button class="start-tile" data-part="cpu">
+          <span class="tile-title">CPU</span>
+          <span class="tile-sub">Processor</span>
+        </button>
+        <button class="start-tile" data-part="motherboard">
+          <span class="tile-title">Motherboard</span>
+          <span class="tile-sub">Socket &amp; DDR</span>
+        </button>
+        <button class="start-tile" data-part="gpu">
+          <span class="tile-title">GPU</span>
+          <span class="tile-sub">Graphics Card</span>
+        </button>
+        <button class="start-tile" data-part="ram">
+          <span class="tile-title">RAM</span>
+          <span class="tile-sub">Memory</span>
+        </button>
+        <button class="start-tile" data-part="storage">
+          <span class="tile-title">SSD</span>
+          <span class="tile-sub">SATA / NVMe</span>
+        </button>
+        <button class="start-tile" data-part="case">
+          <span class="tile-title">Case</span>
+          <span class="tile-sub">Chassis</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. BUILDER WORKSPACE -->
+    <section id="view-builder" class="view">
+      <div class="section-header">
+        <h2>Your Build</h2>
+        <div class="condition-toggle">
+          <button class="chip active">All</button>
+          <button class="chip">New</button>
+          <button class="chip">Used</button>
+        </div>
+      </div>
+
+      <div class="parts-list">
+        <!-- Empty Slot Example -->
+        <div class="card part-slot">
+          <div class="slot-info">
+            <span class="slot-label">CPU</span>
+            <p class="slot-empty">No CPU selected yet</p>
+          </div>
+          <button class="btn btn-primary btn-sm">+ Add CPU</button>
+        </div>
+
+        <!-- Filled Slot Example with PCIe Yellow Warning -->
+        <div class="card part-slot">
+          <div class="slot-info">
+            <div class="slot-meta">
+              <span class="slot-label">GPU</span>
+              <span class="badge">New</span>
+              <span class="badge badge-warning">⚠ PCIe Gen 4 on Gen 3 slot</span>
+            </div>
+            <h3 class="part-name">Sample RTX 4060 8GB</h3>
+            <p class="muted small">You won't get full PCIe bandwidth on a Gen 3 motherboard.</p>
+          </div>
+          <div class="slot-side">
+            <span class="price">16,500 EGP</span>
+            <div class="slot-links">
+              <a href="#" class="btn btn-ghost btn-xs">Store ↗</a>
+              <button class="btn btn-secondary btn-xs">Change</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sticky Mobile Bottom Summary Bar -->
+  <footer class="bottom-bar">
+    <div class="bottom-bar-inner">
+      <div class="summary-stats">
+        <div class="stat">
+          <span class="stat-label">Total</span>
+          <span class="stat-value">16,500 EGP</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Est. Power</span>
+          <span class="stat-value">115W</span>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-sm" id="btn-open-filter">
+        Filters (1 ⚠)
+      </button>
+    </div>
+  </footer>
+
+  <!-- Slide-Up Bottom Sheet (Filter & Part Picker UI) -->
+  <div class="sheet-backdrop hidden" id="sheet-backdrop">
+    <div class="bottom-sheet" role="dialog" aria-modal="true">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h3>Compatible Parts</h3>
+        <button class="btn btn-ghost btn-xs" id="btn-close-sheet">Close</button>
+      </div>
+      <input type="search" class="input" placeholder="Search compatible parts..." />
+      <div class="chip-row">
+        <button class="chip active">Compatible Only</button>
+        <button class="chip">New</button>
+        <button class="chip">Used</button>
+      </div>
+      <div class="sheet-list">
+        <div class="sheet-item">
+          <div>
+            <strong>Sample Motherboard B550</strong>
+            <div class="muted small">AM4 • DDR4 • PCIe 4.0</div>
+          </div>
+          <span class="price">5,200 EGP</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
